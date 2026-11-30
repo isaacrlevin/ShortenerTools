@@ -30,6 +30,7 @@ public sealed class SocialAccountsConfigurationPublisher : BackgroundService
         (SettingKeys.XConsumerSecret, "Shortener:TwitterConsumerSecret"),
         (SettingKeys.XAccessToken, "Shortener:TwitterAccessToken"),
         (SettingKeys.XAccessTokenSecret, "Shortener:TwitterAccessSecret"),
+        (SettingKeys.XPostMethod, "Shortener:XPostMethod"),
         (SettingKeys.LinkedInAccessToken, "Shortener:LinkedInAccessToken"),
         (SettingKeys.MastodonInstance, "Shortener:MastodonInstance"),
         (SettingKeys.MastodonAccessToken, "Shortener:MastodonAccessToken"),

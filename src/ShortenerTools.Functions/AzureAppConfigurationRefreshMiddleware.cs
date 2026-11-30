@@ -31,6 +31,7 @@ public sealed class AzureAppConfigurationRefreshMiddleware(
         settings.ThreadsUserId = configuration["ThreadsUserId"];
         // SocialPoster has no X "via" handle setting; this key is set directly in App Configuration.
         settings.TwitterViaHandle = configuration["TwitterViaHandle"];
+        settings.XPostMethod = configuration["XPostMethod"];
 
         await next(context);
     }

@@ -24,6 +24,16 @@ namespace ShortenerTools.Core.Domain
         /// </summary>
         public string TwitterViaHandle { get; set; }
 
+        /// <summary>
+        /// Mirrors SocialPoster's <c>x.postMethod</c> account setting. "intent" means X posts always use the
+        /// emailed intent link instead of the X API, even if API credentials are configured; anything else
+        /// (or unset) uses the API.
+        /// </summary>
+        public string XPostMethod { get; set; }
+
+        public bool UseXIntentPosting =>
+            string.Equals(XPostMethod, "intent", StringComparison.OrdinalIgnoreCase);
+
         public string MastodonAccessToken { get; set; }
         public string MastodonInstance { get; set; } = "";
         public string LinkedInAccessToken { get; set; }

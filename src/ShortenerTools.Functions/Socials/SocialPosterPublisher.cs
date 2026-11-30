@@ -10,7 +10,8 @@ namespace ShortenerTools.Functions.Socials;
 /// <summary>
 /// Publishes through the SocialPoster platform clients (SocialPoster.Posting), using the account credentials in
 /// <see cref="ShortenerSettings"/> (mirrored from SocialPoster via Azure App Configuration). SocialPoster is the only
-/// posting implementation; without X API credentials, X falls back to an emailed intent link.
+/// posting implementation; X posts use an emailed intent link when <see cref="ShortenerSettings.UseXIntentPosting"/>
+/// is enabled, or when X API credentials are missing.
 /// </summary>
 public sealed class SocialPosterPublisher(
     ILogger<SocialPosterPublisher> logger,
@@ -55,6 +56,12 @@ public sealed class SocialPosterPublisher(
     private async Task PostToXAsync(SocialPost post)
     {
         var text = post.TwitterText ?? post.Text;
+        if (settings.UseXIntentPosting)
+        {
+            await SendIntentAsync(post, text);
+            return;
+        }
+
         var credentials = XCredentials();
         if (credentials.Values.Any(string.IsNullOrWhiteSpace))
         {
