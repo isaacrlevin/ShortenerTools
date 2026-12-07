@@ -242,7 +242,7 @@ string[] managementFunctions =
 [
     "UrlList", "UrlCreate", "UrlCheck", "UrlUpdate", "UrlArchive", "UrlStats",
     "UrlClickStatsByDay", "UrlPostVersions", "CreateDescription", "ShortPostHttp", "TestShortUrl",
-    "COSSPublishHttp", "COSSTeaserHttp", "COSSAnnouncementHttp", "COSSArchiveHttp"
+    "ScheduledPosts", "COSSPublishHttp", "COSSTeaserHttp", "COSSAnnouncementHttp", "COSSArchiveHttp"
 ];
 for (var index = 0; index < managementFunctions.Length; index++)
 {
