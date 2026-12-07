@@ -62,6 +62,10 @@
     {
         <SocialPoster.Components.Pages.Contacts/>
     }
+    else if (IsSection("scheduled"))
+    {
+        <Scheduled/>
+    }
     else if (IsSection("history"))
     {
         <SocialPoster.Components.Pages.History/>
@@ -91,6 +95,7 @@
         (null, "Compose & schedule", "/socialposter"),
         ("links", "Links", "/socialposter/links"),
         ("contacts", "Contacts", "/socialposter/contacts"),
+        ("scheduled", "Scheduled posts", "/socialposter/scheduled"),
         ("settings", "Accounts & settings", "/socialposter/settings"),
         ("statistics", "Click statistics", "/socialposter/statistics")
     ];

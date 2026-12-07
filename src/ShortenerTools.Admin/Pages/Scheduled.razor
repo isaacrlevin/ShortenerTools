@@ -1,0 +1,100 @@
+@attribute [Authorize(Roles = "admin")]
+@inject HttpClient Http
+@inject ILogger<Scheduled> Logger
+
+<PageTitle>Scheduled posts - SocialPoster</PageTitle>
+<h1>Scheduled posts</h1>
+<MudText Typo="Typo.body1" Class="mb-4">
+    Links staged for the timer that have not posted yet, oldest first. The timer posts one link per run at
+    13:00, 16:00, 19:00, and 23:00 UTC on weekdays.
+</MudText>
+
+<MudStack Row="true" Class="mb-4">
+    <MudButton OnClick="LoadAsync" Disabled="busy">Refresh</MudButton>
+</MudStack>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@errorMessage</MudAlert>
+}
+
+@if (busy && items is null)
+{
+    <MudProgressLinear Indeterminate="true" Rounded="true"/>
+}
+else if (items is { Count: 0 })
+{
+    <MudPaper Class="pa-10 d-flex flex-column align-center text-center" Elevation="0">
+        <MudIcon Icon="@Icons.Material.Outlined.Schedule" Style="font-size:3rem" Color="Color.Primary"/>
+        <MudText Typo="Typo.h6" Class="mt-2">Nothing scheduled</MudText>
+        <MudText Color="Color.Secondary">Links staged for the timer will show up here before they post.</MudText>
+    </MudPaper>
+}
+else if (items is not null)
+{
+    <MudStack Spacing="3">
+        @for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            var nextRun = i < upcomingRunsUtc.Count ? upcomingRunsUtc[i] : (DateTimeOffset?)null;
+            <MudPaper Class="pa-4" Elevation="2">
+                <div class="d-flex align-center flex-wrap gap-2">
+                    <MudText Typo="Typo.subtitle1" Class="fw-bold">@(string.IsNullOrWhiteSpace(item.Title) ? item.RowKey : item.Title)</MudText>
+                    <MudLink Href="@item.ShortUrl" Target="_blank">@item.ShortUrl</MudLink>
+                    @if (nextRun is not null)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined" Class="ms-auto">
+                            Next up: @nextRun.Value.ToLocalTime().ToString("f")
+                        </MudChip>
+                    }
+                </div>
+                @if (item.CreatedAtUtc is not null)
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Staged @item.CreatedAtUtc.Value.ToLocalTime().ToString("g")</MudText>
+                }
+                <MudStack Spacing="1" Class="mt-2">
+                    @foreach (var platform in item.Platforms)
+                    {
+                        <div>
+                            <MudText Typo="Typo.body2" Class="fw-semibold">@platform.Platform</MudText>
+                            <MudText Typo="Typo.body2" Class="text-break" Style="white-space:pre-wrap">@platform.Text</MudText>
+                        </div>
+                    }
+                </MudStack>
+            </MudPaper>
+        }
+    </MudStack>
+}
+
+@code {
+    private List<ScheduledPostItem>? items;
+    private List<DateTimeOffset> upcomingRunsUtc = [];
+    private bool busy = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        busy = true;
+        errorMessage = null;
+        try
+        {
+            using var response = await Http.GetAsync("/api/ScheduledPosts");
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<ScheduledPostsResponse>();
+            items = result?.Items ?? [];
+            upcomingRunsUtc = result?.UpcomingRunsUtc ?? [];
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
+        {
+            Logger.LogError(ex, "Unable to load scheduled posts");
+            errorMessage = "Unable to load scheduled posts. Please refresh to try again.";
+            items ??= [];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
