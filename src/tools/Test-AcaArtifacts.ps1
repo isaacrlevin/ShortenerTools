@@ -185,7 +185,7 @@ Assert-Condition (@($apiEnv | Where-Object {
 }).Count -eq 0) 'API must not enable redirects or timer.'
 $expectedApiFunctions = @('UrlList', 'UrlCreate', 'UrlCheck', 'UrlUpdate', 'UrlArchive', 'UrlStats',
     'UrlClickStatsByDay', 'UrlPostVersions', 'CreateDescription', 'ShortPostHttp', 'TestShortUrl',
-    'COSSPublishHttp', 'COSSTeaserHttp', 'COSSAnnouncementHttp', 'COSSArchiveHttp')
+    'ScheduledPosts', 'COSSPublishHttp', 'COSSTeaserHttp', 'COSSAnnouncementHttp', 'COSSArchiveHttp')
 $apiFunctions = @($apiEnv | Where-Object name -Like 'AzureFunctionsJobHost__functions__*')
 Assert-Condition ($apiFunctions.Count -eq $expectedApiFunctions.Count -and
     @(Compare-Object $expectedApiFunctions @($apiFunctions.value)).Count -eq 0) 'Management must allow exactly its HTTP functions, including Coffee.'
